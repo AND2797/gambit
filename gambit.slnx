@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Gambit.App/Gambit.App.csproj" />
+  <Project Path="Gambit.Core/Gambit.Core.csproj" />
+</Solution>
