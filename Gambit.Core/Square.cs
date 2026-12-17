@@ -1,17 +1,17 @@
 namespace Gambit.Core;
 
-public class Square
+public readonly record struct Square
 {
-    public int File { get; set; }
-    public int Rank { get; set; }
+    public int File { get; }
+    public int Rank { get; }
 
     public Square(int file, int rank)
     {
-        if (file < 0 || file > 7 || rank < 0 || rank > 7)
-        {
-            var error = $"Invalid file, rank combination: file: {file}, rank: {rank}";
-            throw new ArgumentOutOfRangeException(error);
-        }
+        
+        ArgumentOutOfRangeException.ThrowIfNegative(file);
+        ArgumentOutOfRangeException.ThrowIfNegative(rank);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(file, 7);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rank, 7);
         
         File = file;
         Rank = rank;

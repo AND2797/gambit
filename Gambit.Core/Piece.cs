@@ -16,14 +16,5 @@ public enum PieceColour
     White
 }
 
-public class Piece
-{
-    public PieceType Type { get; }
-    public PieceColour Colour { get; }
 
-    public Piece(PieceType type, PieceColour colour)
-    {
-        Type = type;
-        Colour = colour;
-    }
-}
+public readonly record struct Piece(PieceType Type, PieceColour Colour);
