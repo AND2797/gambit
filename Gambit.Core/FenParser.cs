@@ -19,6 +19,11 @@ public static class FenParser
         int curr_file = 0;
         for (var i = 0; i < fen.Length; i++)
         {
+            if (string.IsNullOrWhiteSpace(fen[i].ToString()))
+            {
+                // only handling piece positions at the moment. 
+                break;
+            }
             /*
              * for each char
              *  if char == number
