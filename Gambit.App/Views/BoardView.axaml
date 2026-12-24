@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Gambit.App.ViewModels"
+             xmlns:converters="using:Gambit.App.Converters"
+             xmlns:svg="using:Avalonia.Svg.Skia"
+             x:Class="Gambit.App.Views.BoardView"
+             x:DataType="vm:BoardViewModel">
+
+    <UserControl.Resources>
+        <converters:PieceToImageConverter x:Key="PieceToImage" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Panel.square">
+            <Setter Property="Background" Value="#B58863" />
+        </Style>
+        <Style Selector="Panel.square.light">
+            <Setter Property="Background" Value="#F0D9B5" />
+        </Style>
+        <!-- Labels use the opposite colour of the square they sit on. -->
+        <Style Selector="UniformGrid.labels > TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,1" />
+            <Setter Property="Foreground" Value="#B58863" />
+        </Style>
+        <Style Selector="UniformGrid.labels > TextBlock:nth-child(odd)">
+            <Setter Property="Foreground" Value="#F0D9B5" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Viewbox scales the fixed-size grid, so the board stays square. -->
+    <Viewbox>
+        <Panel Width="640" Height="640">
+            <ItemsControl ItemsSource="{Binding Squares}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="8" Columns="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SquareViewModel">
+                        <Panel Classes="square" Classes.light="{Binding IsLight}">
+                            <svg:Svg Path="{Binding Piece, Converter={StaticResource PieceToImage}}" />
+                        </Panel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Fixed for white at the bottom. -->
+            <UniformGrid Classes="labels" Rows="1" Columns="8"
+                         VerticalAlignment="Bottom" IsHitTestVisible="False">
+                <TextBlock Text="a" />
+                <TextBlock Text="b" />
+                <TextBlock Text="c" />
+                <TextBlock Text="d" />
+                <TextBlock Text="e" />
+                <TextBlock Text="f" />
+                <TextBlock Text="g" />
+                <TextBlock Text="h" />
+            </UniformGrid>
+            <UniformGrid Classes="labels" Rows="8" Columns="1"
+                         HorizontalAlignment="Right" IsHitTestVisible="False">
+                <TextBlock Text="8" />
+                <TextBlock Text="7" />
+                <TextBlock Text="6" />
+                <TextBlock Text="5" />
+                <TextBlock Text="4" />
+                <TextBlock Text="3" />
+                <TextBlock Text="2" />
+                <TextBlock Text="1" />
+            </UniformGrid>
+        </Panel>
+    </Viewbox>
+
+</UserControl>

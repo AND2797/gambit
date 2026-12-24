@@ -3,11 +3,15 @@
         xmlns:vm="using:Gambit.App.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
         x:Class="Gambit.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Gambit.App">
+        Width="1100" Height="720"
+        MinWidth="720" MinHeight="480"
+        Background="{DynamicResource PageBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        Title="gambit">
 
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
@@ -15,8 +19,69 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="PageBrush" Color="#EDEBE9" />
+                    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#D9D9D9" />
+                    <SolidColorBrush x:Key="TextBrush" Color="#4D4D4D" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="PageBrush" Color="#161512" />
+                    <SolidColorBrush x:Key="PanelBrush" Color="#262421" />
+                    <SolidColorBrush x:Key="DividerBrush" Color="#404040" />
+                    <SolidColorBrush x:Key="TextBrush" Color="#BABABA" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Border.section">
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <Style Selector="Border.section.last">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="*,320" ColumnSpacing="24" Margin="24">
+        <ContentControl Grid.Column="0" Content="{Binding Board}" />
+
+        <Border Grid.Column="1"
+                Background="{DynamicResource PanelBrush}"
+                CornerRadius="4">
+            <Grid RowDefinitions="Auto,*,*">
+                <Border Grid.Row="0" Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="Engine eval" />
+                        <TextBlock Text="Nothing here yet" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="Moves" />
+                        <TextBlock Text="Nothing here yet" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Classes="section last">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="Explanation" />
+                        <TextBlock Text="Nothing here yet" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
 
 </Window>
