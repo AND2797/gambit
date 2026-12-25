@@ -59,22 +59,29 @@
         <Border Grid.Column="1"
                 Background="{DynamicResource PanelBrush}"
                 CornerRadius="4">
-            <Grid RowDefinitions="Auto,*,*">
+            <Grid RowDefinitions="Auto,*,*,*">
                 <Border Grid.Row="0" Classes="section">
+                    <StackPanel>
+                        <TextBlock Classes="sectionTitle" Text="Paste PGN" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Grid.Column="0" AcceptsReturn="True" Text="{Binding PgnText}" />
+                            <Button Grid.Column="1" Content="Load" Command="{Binding LoadPgnCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="1" Classes="section">
                     <StackPanel>
                         <TextBlock Classes="sectionTitle" Text="Engine eval" />
                         <TextBlock Text="Nothing here yet" />
                     </StackPanel>
                 </Border>
-
-                <Border Grid.Row="1" Classes="section">
+                <Border Grid.Row="2" Classes="section">
                     <StackPanel>
                         <TextBlock Classes="sectionTitle" Text="Moves" />
                         <TextBlock Text="Nothing here yet" />
                     </StackPanel>
                 </Border>
-
-                <Border Grid.Row="2" Classes="section last">
+                <Border Grid.Row="3" Classes="section last">
                     <StackPanel>
                         <TextBlock Classes="sectionTitle" Text="Explanation" />
                         <TextBlock Text="Nothing here yet" />
