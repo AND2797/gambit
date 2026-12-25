@@ -30,7 +30,7 @@ public partial class MainViewModel : ViewModelBase
     private void LoadPgn()
     {
         var board = ChessBoard.LoadFromPgn(PgnText);
-        var totalMoves = board.Moves().Length + 1; // since we are starting from -1
+        var totalMoves = board.MoveIndex + 1; // since we are starting from -1
         for (var mov = -1; mov < totalMoves; mov++)
         {
             board.MoveIndex = mov;
@@ -48,7 +48,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void PrevMove()
     {
-       moveIndex--;
+        --moveIndex;
        var pos = _positions[moveIndex];
        Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
@@ -56,7 +56,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void NextMove()
     {
-        moveIndex++;
+        ++moveIndex;
         var pos = _positions[moveIndex];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
