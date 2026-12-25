@@ -52,6 +52,11 @@
             <Setter Property="Margin" Value="0,0,0,8" />
         </Style>
     </Window.Styles>
+    
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Left" Command="{Binding PrevMoveCommand}"/>
+        <KeyBinding Gesture="Right" Command="{Binding NextMoveCommand}"/>
+    </Window.KeyBindings>
 
     <Grid ColumnDefinitions="*,320" ColumnSpacing="24" Margin="24">
         <ContentControl Grid.Column="0" Content="{Binding Board}" />
