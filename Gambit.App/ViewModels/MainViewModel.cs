@@ -1,9 +1,7 @@
 using System.Collections.Generic;
-using Chess;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gambit.Core;
-using Position = Gambit.Core.Position;
 
 namespace Gambit.App.ViewModels;
 
@@ -11,7 +9,7 @@ public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty] public partial BoardViewModel Board { get; set; }
     
-    [ObservableProperty] public partial string PgnText { get; set; }
+    [ObservableProperty] public partial string PgnText { get; set; } = string.Empty;
 
     private List<Position> _positions = new List<Position>();
     
@@ -29,33 +27,36 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void LoadPgn()
     {
-        var board = ChessBoard.LoadFromPgn(PgnText);
-        var totalMoves = board.MoveIndex + 1; // since we are starting from -1
-        for (var mov = -1; mov < totalMoves; mov++)
+        var positions = PgnParser.ParsePgn(PgnText);
+        if (positions.Count == 0)
         {
-            board.MoveIndex = mov;
-            var currFen = board.ToFen();
-            var currSan = mov > 0 ? board.ExecutedMoves[mov].San : null;
-            var position = new Position(currFen, currSan);
-            _positions.Add(position);
+            return;
         }
 
-        moveIndex = -1;
-        board.MoveIndex = moveIndex;
-        Board = new BoardViewModel(FenParser.Parse(board.ToFen()));
+        _positions = positions;
+        moveIndex = 0;
+        Board = new BoardViewModel(FenParser.Parse(_positions[moveIndex].Fen));
     }
 
     [RelayCommand]
     private void PrevMove()
     {
+        if (moveIndex <= 0)
+        {
+            return;
+        }
         --moveIndex;
-       var pos = _positions[moveIndex];
-       Board = new BoardViewModel(FenParser.Parse(pos.Fen));
+        var pos = _positions[moveIndex];
+        Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
 
     [RelayCommand]
     private void NextMove()
     {
+        if (moveIndex >= _positions.Count - 1)
+        {
+            return;
+        }
         ++moveIndex;
         var pos = _positions[moveIndex];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
