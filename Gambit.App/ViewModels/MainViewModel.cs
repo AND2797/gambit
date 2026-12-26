@@ -11,9 +11,9 @@ public partial class MainViewModel : ViewModelBase
     
     [ObservableProperty] public partial string PgnText { get; set; } = string.Empty;
 
-    private List<Position> _positions = new List<Position>();
+    [ObservableProperty] public partial List<Position> Positions { get; set; } = new List<Position>();
     
-    private int moveIndex { get; set; }
+    [ObservableProperty] public partial int MoveIndex { get; set; }
     
     
 
@@ -33,32 +33,32 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        _positions = positions;
-        moveIndex = 0;
-        Board = new BoardViewModel(FenParser.Parse(_positions[moveIndex].Fen));
+        Positions = positions;
+        MoveIndex = 0;
+        Board = new BoardViewModel(FenParser.Parse(Positions[MoveIndex].Fen));
     }
 
     [RelayCommand]
     private void PrevMove()
     {
-        if (moveIndex <= 0)
+        if (MoveIndex <= 0)
         {
             return;
         }
-        --moveIndex;
-        var pos = _positions[moveIndex];
+        --MoveIndex;
+        var pos = Positions[MoveIndex];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
 
     [RelayCommand]
     private void NextMove()
     {
-        if (moveIndex >= _positions.Count - 1)
+        if (MoveIndex >= Positions.Count - 1)
         {
             return;
         }
-        ++moveIndex;
-        var pos = _positions[moveIndex];
+        ++MoveIndex;
+        var pos = Positions[MoveIndex];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
 }
