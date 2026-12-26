@@ -84,7 +84,7 @@
                 <Border Grid.Row="2" Classes="section">
                     <Grid RowDefinitions="Auto,*">
                         <TextBlock Grid.Row="0" Classes="sectionTitle" Text="Moves" />
-                        <ListBox Grid.Row="1" ItemsSource="{Binding Positions}" SelectedIndex="{Binding MoveIndex}">
+                        <ListBox Grid.Row="1" ItemsSource="{Binding Moves}" SelectedIndex="{Binding MoveIndex}">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid VerticalAlignment="Top" Columns="2" />

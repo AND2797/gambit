@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gambit.Core;
@@ -13,7 +14,10 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial List<Position> Positions { get; set; } = new List<Position>();
     
-    [ObservableProperty] public partial int MoveIndex { get; set; }
+    [ObservableProperty] public partial List<Position> Moves { get; set; } = new List<Position>();
+
+    [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
+    
     
     
 
@@ -34,31 +38,34 @@ public partial class MainViewModel : ViewModelBase
         }
 
         Positions = positions;
-        MoveIndex = 0;
-        Board = new BoardViewModel(FenParser.Parse(Positions[MoveIndex].Fen));
+        Moves = positions.Skip(1).ToList();
+        MoveIndex = -1;
+        Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
     }
 
     [RelayCommand]
     private void PrevMove()
     {
-        if (MoveIndex <= 0)
+        if (MoveIndex <= -1)
         {
             return;
         }
-        --MoveIndex;
-        var pos = Positions[MoveIndex];
-        Board = new BoardViewModel(FenParser.Parse(pos.Fen));
+        MoveIndex--;
     }
 
     [RelayCommand]
     private void NextMove()
     {
-        if (MoveIndex >= Positions.Count - 1)
+        if (MoveIndex >= Moves.Count - 1)
         {
             return;
         }
-        ++MoveIndex;
-        var pos = Positions[MoveIndex];
+        MoveIndex++;
+    }
+
+    partial void OnMoveIndexChanged(int value)
+    {
+        var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
     }
 }
