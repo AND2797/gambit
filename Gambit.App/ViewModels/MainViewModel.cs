@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.Schema;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gambit.Core;
@@ -17,8 +18,6 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial List<Position> Moves { get; set; } = new List<Position>();
 
     [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
-    
-    
     
 
     public MainViewModel()
