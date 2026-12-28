@@ -44,6 +44,10 @@ public class StockfishEngine: IDisposable
    }
    
 
+   /// <summary>
+   /// Analyses one position. The score is from white's side.
+   /// Returns null if the game is already over in this position.
+   /// </summary>
    public async Task<EngineEval?> AnalyseAsync(string fen, int depth)
    {
       var fenString = $"position fen {fen}";
@@ -55,18 +59,18 @@ public class StockfishEngine: IDisposable
          var line = await _process.StandardOutput.ReadLineAsync();
          if (line == null)
          {
-            throw new Exception("eval returned null line");
-         }
-         if (line.StartsWith("info depth"))
-         {
-            latestEval = UciParser.Parse(line);
+            throw new Exception("Stockfish exited during analysis");
          }
          if (line.StartsWith("bestmove"))
          {
             break;
          }
+         latestEval = UciParser.Parse(line) ?? latestEval;
       }
-      return latestEval;
+
+      // Stockfish scores for the side to move
+      var blackToMove = fen.Split(' ')[1] == "b";
+      return blackToMove ? latestEval?.Flipped() : latestEval;
    }
 
    public void Dispose()
