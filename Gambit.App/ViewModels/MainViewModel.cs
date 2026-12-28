@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,13 +27,28 @@ public partial class MainViewModel : ViewModelBase
         get
         {
             var index = MoveIndex + 1;
+            if (Positions.Count == 0)
+            {
+                return string.Empty;
+            }
+            if (index >= GameAnalysis.Count)
+            {
+                return "Analysing...";
+            }
+            
             var eval = GameAnalysis[index];
             if (eval == null)
             {
                 return "GAME END";
             }
-            
-            return $"{eval.CentiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
+
+            if (eval.MateIn != null)
+            {
+                return $"{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
+            }
+
+            var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
+            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
         }
     }
 
@@ -64,15 +80,16 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void LoadPgn()
     {
-        GameAnalysis.Clear();
         var positions = PgnParser.ParsePgn(PgnText);
-        PgnText = string.Empty;
         if (positions.Count == 0)
         {
             return;
         }
+        PgnText = string.Empty;
 
         Positions = positions;
+        // Wipe previous eval only after we've successfully parsed new PGN
+        GameAnalysis = new List<EngineEval?>();
         Moves = positions.Skip(1).ToList();
         MoveIndex = -1;
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
