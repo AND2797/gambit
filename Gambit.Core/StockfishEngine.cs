@@ -8,6 +8,8 @@ public class StockfishEngine: IDisposable
 
    private Process _process;
 
+   private bool Started { get; set; }
+
    public StockfishEngine()
    {
       _process = new Process
@@ -21,11 +23,12 @@ public class StockfishEngine: IDisposable
             CreateNoWindow = true,
          }
       };
-      _process.Start();
    }
 
    public async Task StartUciAsync()
    {
+      _process.Start();
+      Started = true;
       await _process.StandardInput.WriteLineAsync("uci");
       while (true)
       {
@@ -75,7 +78,10 @@ public class StockfishEngine: IDisposable
 
    public void Dispose()
    {
-      _process.StandardInput.WriteLine("quit");
+      if (Started && !_process.HasExited)
+      {
+         _process.StandardInput.WriteLine("quit");
+      }
       _process.Dispose();
    }
    

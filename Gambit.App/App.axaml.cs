@@ -1,8 +1,6 @@
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using CommunityToolkit.Mvvm.ComponentModel.__Internals;
 using Gambit.App.ViewModels;
 using Gambit.App.Views;
 using Gambit.Core;

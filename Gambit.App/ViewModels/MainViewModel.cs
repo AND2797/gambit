@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -60,7 +61,7 @@ public partial class MainViewModel : ViewModelBase
     
     private StockfishEngine? _engine { get; set; }
     
-    private GameAnalyser _analyser { get; set; }
+    private GameAnalyser? _analyser { get; set; }
     
     
 
@@ -78,7 +79,7 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void LoadPgn()
+    private async Task LoadPgnAsync()
     {
         var positions = PgnParser.ParsePgn(PgnText);
         if (positions.Count == 0)
@@ -93,7 +94,15 @@ public partial class MainViewModel : ViewModelBase
         Moves = positions.Skip(1).ToList();
         MoveIndex = -1;
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
-        _ = AnalyseGameAsync(Positions, 10);
+        try
+        {
+
+            await AnalyseGameAsync(Positions, 10);
+        }
+        catch (Exception ex)
+        {
+           Console.WriteLine(ex.Message); 
+        }
     }
 
     [RelayCommand]
@@ -129,7 +138,14 @@ public partial class MainViewModel : ViewModelBase
 
     public async Task InitializeAsync()
     {
-        await _engine.StartUciAsync();
+        try
+        {
+            await _engine.StartUciAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
 
     public void Dispose()
