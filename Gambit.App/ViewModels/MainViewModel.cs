@@ -21,8 +21,11 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial List<Position> Moves { get; set; } = new List<Position>();
 
     [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
+
+    [ObservableProperty] public partial string EvalText { get; set; }
     
     [ObservableProperty] public partial List<EngineEval?> GameAnalysis { get; set; }
+    
     
     private StockfishEngine? _engine { get; set; }
     
@@ -83,7 +86,17 @@ public partial class MainViewModel : ViewModelBase
     {
         var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
-        // _ = AnalyseCurrentAsync(pos.Fen, 10);
+        var eval = GameAnalysis[value + 1];
+        if (eval != null)
+        {
+            var bestLine = "";
+            foreach (var line in eval.BestLines)
+            {
+                bestLine += line;
+                bestLine += " ";
+            };
+            EvalText = $"{eval.CentiPawns}, {bestLine}, {eval.Depth}";
+        }
     }
 
     private async Task AnalyseGameAsync(IReadOnlyList<Position> positions, int depth)
@@ -91,19 +104,6 @@ public partial class MainViewModel : ViewModelBase
         GameAnalysis = await _analyser.AnalyseGameAsync(positions, depth);
     }
 
-    private async Task AnalyseCurrentAsync(string fen, int depth)
-    {
-        try
-        {
-            var engineEval = await _engine.AnalyseAsync(fen, depth);
-            Console.WriteLine(engineEval);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex.Message);
-        }
-    }
-    
     public async Task InitializeAsync()
     {
         await _engine.StartUciAsync();

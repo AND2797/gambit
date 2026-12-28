@@ -78,7 +78,7 @@
                 <Border Grid.Row="1" Classes="section">
                     <StackPanel>
                         <TextBlock Classes="sectionTitle" Text="Engine eval" />
-                        <TextBlock Text="Nothing here yet" />
+                        <TextBlock Text="{Binding EvalText}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="2" Classes="section">
