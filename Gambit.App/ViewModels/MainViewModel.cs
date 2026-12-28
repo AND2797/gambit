@@ -17,11 +17,29 @@ public partial class MainViewModel : ViewModelBase
     
     [ObservableProperty] public partial List<Position> Moves { get; set; } = new List<Position>();
 
-    [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
+    [ObservableProperty] 
+    [NotifyPropertyChangedFor(nameof(EvalText))]
+    public partial int MoveIndex { get; set; } = -1;
 
-    [ObservableProperty] public partial string EvalText { get; set; }
-    
-    [ObservableProperty] public partial List<EngineEval?> GameAnalysis { get; set; }
+    public string EvalText
+    {
+        get
+        {
+            var index = MoveIndex + 1;
+            var eval = GameAnalysis[index];
+            if (eval == null)
+            {
+                return "GAME END";
+            }
+            
+            return $"{eval.CentiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
+        }
+    }
+
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EvalText))]
+    public partial List<EngineEval?> GameAnalysis { get; set; } = new List<EngineEval?>();
     
     
     private StockfishEngine? _engine { get; set; }
@@ -46,7 +64,9 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void LoadPgn()
     {
+        GameAnalysis.Clear();
         var positions = PgnParser.ParsePgn(PgnText);
+        PgnText = string.Empty;
         if (positions.Count == 0)
         {
             return;
@@ -83,17 +103,6 @@ public partial class MainViewModel : ViewModelBase
     {
         var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
-        var eval = GameAnalysis[value + 1];
-        if (eval != null)
-        {
-            var bestLine = "";
-            foreach (var line in eval.BestLines)
-            {
-                bestLine += line;
-                bestLine += " ";
-            };
-            EvalText = $"{eval.CentiPawns}, {bestLine}, {eval.Depth}";
-        }
     }
 
     private async Task AnalyseGameAsync(IReadOnlyList<Position> positions, int depth)
