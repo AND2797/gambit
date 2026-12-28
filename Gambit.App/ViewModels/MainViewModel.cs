@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Xml.Schema;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gambit.Core;
+using Microsoft.Win32.SafeHandles;
 
 namespace Gambit.App.ViewModels;
 
@@ -19,12 +22,19 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
     
+    private StockfishEngine? _engine { get; set; }
+    
 
     public MainViewModel()
     {
         var fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
         var board = FenParser.Parse(fen);
         Board = new BoardViewModel(board);
+    }
+
+    public MainViewModel(StockfishEngine engine): this()
+    {
+       _engine = engine; 
     }
 
     [RelayCommand]
@@ -66,5 +76,28 @@ public partial class MainViewModel : ViewModelBase
     {
         var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
+        _ = _engine.AnalyseAsync(pos.Fen, 10);
+    }
+
+    public async Task AnalyseCurrentAsync(string fen, int depth)
+    {
+        try
+        {
+            var engineEval = await _engine.AnalyseAsync(fen, depth);
+        }
+        catch (Exception ex)
+        {
+            
+        }
+    }
+    
+    public async Task InitializeAsync()
+    {
+        await _engine.StartUciAsync();
+    }
+
+    public void Dispose()
+    {
+        _engine?.Dispose();
     }
 }

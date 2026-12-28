@@ -1,8 +1,11 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using CommunityToolkit.Mvvm.ComponentModel.__Internals;
 using Gambit.App.ViewModels;
 using Gambit.App.Views;
+using Gambit.Core;
 
 namespace Gambit.App;
 
@@ -15,12 +18,17 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var engine = new StockfishEngine();
+        var mvm = new MainViewModel(engine);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
+            var window = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = mvm
             };
+            window.Opened += async (_, _) => await mvm.InitializeAsync();
+            desktop.Exit += (_, _) => mvm.Dispose();
+            desktop.MainWindow = window;
         }
 
         base.OnFrameworkInitializationCompleted();
