@@ -49,17 +49,24 @@ public class StockfishEngine: IDisposable
       var fenString = $"position fen {fen}";
       await _process.StandardInput.WriteLineAsync(fenString);
       await _process.StandardInput.WriteLineAsync($"go depth {depth}");
+      EngineEval? latestEval = null;
       while (true)
       {
          var line = await _process.StandardOutput.ReadLineAsync();
-         Console.WriteLine(line);
+         if (line == null)
+         {
+            throw new Exception("eval returned null line");
+         }
+         if (line.StartsWith("info depth"))
+         {
+            latestEval = UciParser.Parse(line);
+         }
          if (line.StartsWith("bestmove"))
          {
-            Console.WriteLine($"bestmove {fenString}");
             break;
          }
       }
-      return new EngineEval(depth, null, null, new List<string>());
+      return latestEval;
    }
 
    public void Dispose()

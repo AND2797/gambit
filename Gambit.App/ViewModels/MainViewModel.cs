@@ -76,18 +76,19 @@ public partial class MainViewModel : ViewModelBase
     {
         var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
-        _ = _engine.AnalyseAsync(pos.Fen, 10);
+        _ = AnalyseCurrentAsync(pos.Fen, 10);
     }
 
-    public async Task AnalyseCurrentAsync(string fen, int depth)
+    private async Task AnalyseCurrentAsync(string fen, int depth)
     {
         try
         {
             var engineEval = await _engine.AnalyseAsync(fen, depth);
+            Console.WriteLine(engineEval);
         }
         catch (Exception ex)
         {
-            
+            Console.WriteLine(ex.Message);
         }
     }
     
