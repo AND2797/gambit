@@ -22,7 +22,12 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial int MoveIndex { get; set; } = -1;
     
+    [ObservableProperty] public partial List<EngineEval?> GameAnalysis { get; set; }
+    
     private StockfishEngine? _engine { get; set; }
+    
+    private GameAnalyser _analyser { get; set; }
+    
     
 
     public MainViewModel()
@@ -32,9 +37,10 @@ public partial class MainViewModel : ViewModelBase
         Board = new BoardViewModel(board);
     }
 
-    public MainViewModel(StockfishEngine engine): this()
+    public MainViewModel(StockfishEngine engine, GameAnalyser analyser): this()
     {
        _engine = engine; 
+       _analyser = analyser;
     }
 
     [RelayCommand]
@@ -50,6 +56,7 @@ public partial class MainViewModel : ViewModelBase
         Moves = positions.Skip(1).ToList();
         MoveIndex = -1;
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
+        _ = AnalyseGameAsync(Positions, 10);
     }
 
     [RelayCommand]
@@ -76,7 +83,12 @@ public partial class MainViewModel : ViewModelBase
     {
         var pos = Positions[value + 1];
         Board = new BoardViewModel(FenParser.Parse(pos.Fen));
-        _ = AnalyseCurrentAsync(pos.Fen, 10);
+        // _ = AnalyseCurrentAsync(pos.Fen, 10);
+    }
+
+    private async Task AnalyseGameAsync(IReadOnlyList<Position> positions, int depth)
+    {
+        GameAnalysis = await _analyser.AnalyseGameAsync(positions, depth);
     }
 
     private async Task AnalyseCurrentAsync(string fen, int depth)

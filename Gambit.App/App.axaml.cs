@@ -19,7 +19,8 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         var engine = new StockfishEngine();
-        var mvm = new MainViewModel(engine);
+        var analyser = new GameAnalyser(engine);
+        var mvm = new MainViewModel(engine, analyser);
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow

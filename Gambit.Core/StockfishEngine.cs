@@ -75,6 +75,7 @@ public class StockfishEngine: IDisposable
 
    public void Dispose()
    {
+      _process.StandardInput.WriteLine("quit");
       _process.Dispose();
    }
    
