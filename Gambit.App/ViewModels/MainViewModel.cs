@@ -44,7 +44,7 @@ public partial class MainViewModel : ViewModelBase
 
             if (eval.MateIn != null)
             {
-                return $"{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
+                return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
             }
 
             var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
