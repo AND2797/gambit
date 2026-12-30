@@ -1,3 +1,3 @@
-A local-first Stockfish GUI for analysing games 
+A Stockfish GUI for analysing games 
 
 
