@@ -77,4 +77,33 @@ public static class MoveReviewer
         
         return MoveLabel.None;
     }
+
+    public static MoveReview? GenerateReview(EngineEval? before, EngineEval? after, PieceColour mover)
+    {
+        if (before == null || after == null)
+        {
+            return null;
+        }
+        var centiPawnLoss = CentiPawnLoss(before, after, mover);
+        var winPercLost = WinPercLost(before, after, mover);
+        var label = GetLabel(winPercLost);
+        var accuracy = Accuracy(winPercLost);
+        return new MoveReview(label, mover, centiPawnLoss, accuracy);
+    }
+
+    public static List<MoveReview> GenerateGameReview(List<EngineEval?> gameEvals, List<Position> positions)
+    {
+        var reviews = new List<MoveReview>();
+        for (var e = 0; e < gameEvals.Count - 1; e++)
+        {
+            var beforeEval = gameEvals[e];
+            var afterEval = gameEvals[e + 1];
+            var moved = positions[e].Fen.Split(' ')[1] == "b" ? PieceColour.Black : PieceColour.White;
+            var gameReview = GenerateReview(beforeEval, afterEval, moved);
+            reviews.Add(gameReview);
+        }
+        Console.WriteLine("Completed eval labels");
+
+        return reviews;
+    }
 }

@@ -48,8 +48,10 @@ public partial class MainViewModel : ViewModelBase
                 return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
             }
 
+            string label = MoveReviews[index].Label.ToString();
+
             var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
-            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
+            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}\n {label}";
         }
     }
 
@@ -57,12 +59,14 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EvalText))]
     public partial List<EngineEval?> GameAnalysis { get; set; } = new List<EngineEval?>();
-    
+
+    [ObservableProperty] 
+    [NotifyPropertyChangedFor(nameof(EvalText))]
+    public partial List<MoveReview> MoveReviews { get; set; } = new List<MoveReview>();
     
     private StockfishEngine? _engine { get; set; }
     
     private GameAnalyser? _analyser { get; set; }
-    
     
 
     public MainViewModel()
@@ -96,7 +100,6 @@ public partial class MainViewModel : ViewModelBase
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
         try
         {
-
             await AnalyseGameAsync(Positions, 10);
         }
         catch (Exception ex)
@@ -134,6 +137,7 @@ public partial class MainViewModel : ViewModelBase
     private async Task AnalyseGameAsync(IReadOnlyList<Position> positions, int depth)
     {
         GameAnalysis = await _analyser.AnalyseGameAsync(positions, depth);
+        MoveReviews = MoveReviewer.GenerateGameReview(GameAnalysis, Positions);
     }
 
     public async Task InitializeAsync()
