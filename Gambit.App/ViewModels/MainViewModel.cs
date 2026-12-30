@@ -49,7 +49,11 @@ public partial class MainViewModel : ViewModelBase
                 return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
             }
 
-            string label = MoveReviews[MoveIndex].Label == MoveLabel.None ? "" : MoveReviews[MoveIndex].Label.ToString();
+            var label = "";
+            if (MoveIndex > -1)
+            {
+                label = MoveReviews[MoveIndex].Label == MoveLabel.None ? "" : MoveReviews[MoveIndex].Label.ToString();
+            }
 
             var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
             return $"{centiPawns}, {string.Join(" ", eval.BestLines)}\n{label}";
