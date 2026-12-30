@@ -27,6 +27,7 @@ public partial class MainViewModel : ViewModelBase
     {
         get
         {
+            // MoveIndex is -1 so that App displays the game state from default position
             var index = MoveIndex + 1;
             if (Positions.Count == 0)
             {
@@ -48,10 +49,10 @@ public partial class MainViewModel : ViewModelBase
                 return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
             }
 
-            string label = MoveReviews[index].Label.ToString();
+            string label = MoveReviews[MoveIndex].Label == MoveLabel.None ? "" : MoveReviews[MoveIndex].Label.ToString();
 
             var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
-            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}, {eval.Depth}\n {label}";
+            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}\n{label}";
         }
     }
 
@@ -100,7 +101,7 @@ public partial class MainViewModel : ViewModelBase
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
         try
         {
-            await AnalyseGameAsync(Positions, 10);
+            await AnalyseGameAsync(Positions, 15);
         }
         catch (Exception ex)
         {

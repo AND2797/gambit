@@ -17,6 +17,7 @@ public class GameAnalyser
         {
             var eval = await _engine.AnalyseAsync(pos.Fen, depth);
             evals.Add(eval);
+            Console.WriteLine($"Analysed position {pos.MoveText}");
         }
         Console.WriteLine("Completed engine evals");
         return evals;
