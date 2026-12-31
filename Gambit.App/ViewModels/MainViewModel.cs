@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,63 +15,42 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty] public partial string PgnText { get; set; } = string.Empty;
 
     [ObservableProperty] public partial List<Position> Positions { get; set; } = new List<Position>();
-    
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Moves))]
-    public partial List<MoveViewModel> Moves { get; set; }
+    public partial List<MoveViewModel> Moves { get; set; } = new List<MoveViewModel>();
     
 
     [ObservableProperty] 
-    [NotifyPropertyChangedFor(nameof(EvalText))]
+    [NotifyPropertyChangedFor(nameof(Eval))]
     public partial int MoveIndex { get; set; } = -1;
 
-    public string EvalText
-    {
-        get
-        {
-            // MoveIndex is -1 so that App displays the game state from default position
-            var index = MoveIndex + 1;
-            if (Positions.Count == 0)
-            {
-                return string.Empty;
-            }
-            if (index >= GameAnalysis.Count)
-            {
-                return "Analysing...";
-            }
-            
-            var eval = GameAnalysis[index];
-            if (eval == null)
-            {
-                return "GAME END";
-            }
-
-            var label = "";
-            if (MoveIndex > -1 && MoveIndex < MoveReviews.Count)
-            {
-                label = MoveReviews[MoveIndex].Label == MoveLabel.None ? "" : MoveReviews[MoveIndex].Label.ToString();
-            }
-            
-            if (eval.MateIn != null)
-            {
-                return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}\n{label}";
-            }
-
-
-            var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
-            return $"{centiPawns}, {string.Join(" ", eval.BestLines)}\n{label}";
-        }
-    }
-
-
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EvalText))]
+    [NotifyPropertyChangedFor(nameof(Eval))]
     public partial List<EngineEval?> GameAnalysis { get; set; } = new List<EngineEval?>();
 
     [ObservableProperty] 
-    [NotifyPropertyChangedFor(nameof(EvalText))]
+    [NotifyPropertyChangedFor(nameof(Eval))]
     public partial List<MoveReview> MoveReviews { get; set; } = new List<MoveReview>();
-    
+
+    // null when there's no game loaded, or the analysis isn't ready yet
+    public EvalViewModel? Eval
+    {
+        get
+        {
+            var index = MoveIndex + 1;
+            if (index >= GameAnalysis.Count)
+            {
+                return null;
+            }
+
+            // no move has been played at the starting position, so there's no eval before it
+            var before = MoveIndex >= 0 ? GameAnalysis[MoveIndex] : null;
+            // reviews are set after the evals, so there may not be one yet
+            var review = MoveIndex >= 0 && MoveIndex < MoveReviews.Count ? MoveReviews[MoveIndex] : null;
+            return new EvalViewModel(before, GameAnalysis[index], review);
+        }
+    }
+
     private StockfishEngine? _engine { get; set; }
     
     private GameAnalyser? _analyser { get; set; }
@@ -103,8 +80,6 @@ public partial class MainViewModel : ViewModelBase
         PgnText = string.Empty;
 
         Positions = positions;
-        
-        // Moves = positions.Skip(1).ToList();
         
         var movesTemp = new List<MoveViewModel>();
         foreach (var pos in Positions.Skip(1))
@@ -158,6 +133,7 @@ public partial class MainViewModel : ViewModelBase
     {
         GameAnalysis = await _analyser.AnalyseGameAsync(positions, depth);
         MoveReviews = MoveReviewer.GenerateGameReview(GameAnalysis, Positions);
+        // Evals = GenerateCombinedEvals(GameAnalysis, MoveReviews);
         for (var m = 0; m < MoveReviews.Count; m++)
         {
             if (MoveReviews[m] == null)

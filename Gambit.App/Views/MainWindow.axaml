@@ -78,7 +78,22 @@
                 <Border Grid.Row="1" Classes="section">
                     <StackPanel>
                         <TextBlock Classes="sectionTitle" Text="Engine eval" />
-                        <TextBlock Text="{Binding EvalText}" TextWrapping="Wrap" />
+                        <TextBlock Text="Analysing..." IsVisible="{Binding LoadPgnCommand.IsRunning}" />
+                        <ContentControl Content="{Binding Eval}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate x:DataType="vm:EvalViewModel">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{Binding EvalText}" />
+                                        <TextBlock Text="{Binding LabelText}"
+                                                   IsVisible="{Binding LabelText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <TextBlock Text="{Binding BetterText, StringFormat='better: {0}'}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding BetterText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <TextBlock Text="{Binding ThenText, StringFormat='then: {0}'}" TextWrapping="Wrap"
+                                                   IsVisible="{Binding ThenText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="2" Classes="section">

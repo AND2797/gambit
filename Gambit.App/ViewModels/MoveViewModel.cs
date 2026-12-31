@@ -18,16 +18,4 @@ public partial class MoveViewModel: ViewModelBase
    {
       Position = position;
    }
-
-   public MoveViewModel(Position position, string? marker)
-   {
-      Position = position;
-      marker = Marker;
-   }
-
-   public MoveViewModel(Position position,  MoveLabel? label)
-   {
-      Position = position;
-      Label = label;
-   } 
 }
