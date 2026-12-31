@@ -44,16 +44,17 @@ public partial class MainViewModel : ViewModelBase
                 return "GAME END";
             }
 
-            if (eval.MateIn != null)
-            {
-                return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}";
-            }
-
             var label = "";
-            if (MoveIndex > -1)
+            if (MoveIndex > -1 && MoveIndex < MoveReviews.Count)
             {
                 label = MoveReviews[MoveIndex].Label == MoveLabel.None ? "" : MoveReviews[MoveIndex].Label.ToString();
             }
+            
+            if (eval.MateIn != null)
+            {
+                return $"#{eval.MateIn}, {string.Join(" ", eval.BestLines)}, {eval.Depth}\n{label}";
+            }
+
 
             var centiPawns = (eval.CentiPawns / 100.0)?.ToString("+0.00;-0.00;0.00", CultureInfo.InvariantCulture);
             return $"{centiPawns}, {string.Join(" ", eval.BestLines)}\n{label}";
