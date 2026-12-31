@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +18,10 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] public partial List<Position> Positions { get; set; } = new List<Position>();
     
-    [ObservableProperty] public partial List<Position> Moves { get; set; } = new List<Position>();
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Moves))]
+    public partial List<MoveViewModel> Moves { get; set; }
+    
 
     [ObservableProperty] 
     [NotifyPropertyChangedFor(nameof(EvalText))]
@@ -99,9 +103,19 @@ public partial class MainViewModel : ViewModelBase
         PgnText = string.Empty;
 
         Positions = positions;
+        
+        // Moves = positions.Skip(1).ToList();
+        
+        var movesTemp = new List<MoveViewModel>();
+        foreach (var pos in Positions.Skip(1))
+        {
+            var move = new MoveViewModel(pos);
+            movesTemp.Add(move);
+        }
+        Moves = movesTemp;
+        
         // Wipe previous eval only after we've successfully parsed new PGN
         GameAnalysis = new List<EngineEval?>();
-        Moves = positions.Skip(1).ToList();
         MoveIndex = -1;
         Board = new BoardViewModel(FenParser.Parse(Positions[0].Fen));
         try
@@ -144,6 +158,25 @@ public partial class MainViewModel : ViewModelBase
     {
         GameAnalysis = await _analyser.AnalyseGameAsync(positions, depth);
         MoveReviews = MoveReviewer.GenerateGameReview(GameAnalysis, Positions);
+        for (var m = 0; m < MoveReviews.Count; m++)
+        {
+            if (MoveReviews[m] == null)
+            {
+                continue;
+            }
+            switch (MoveReviews[m].Label)
+            {
+                case MoveLabel.Inaccuracy:
+                    Moves[m].Marker = "?!";
+                    break;
+                case MoveLabel.Blunder:
+                    Moves[m].Marker = "??";
+                    break;
+                case MoveLabel.Mistake:
+                    Moves[m].Marker = "?";
+                    break;
+            }
+        }
     }
 
     public async Task InitializeAsync()

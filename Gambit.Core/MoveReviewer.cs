@@ -98,7 +98,8 @@ public static class MoveReviewer
         {
             var beforeEval = gameEvals[e];
             var afterEval = gameEvals[e + 1];
-            var moved = positions[e].Fen.Split(' ')[1] == "b" ? PieceColour.Black : PieceColour.White;
+            var position = positions[e];
+            var moved = position.Fen.Split(' ')[1] == "b" ? PieceColour.Black : PieceColour.White;
             var gameReview = GenerateReview(beforeEval, afterEval, moved);
             reviews.Add(gameReview);
         }
