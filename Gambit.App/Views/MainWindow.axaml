@@ -60,7 +60,16 @@
     </Window.KeyBindings>
 
     <Grid ColumnDefinitions="*,320" ColumnSpacing="24" Margin="24">
-        <ContentControl Grid.Column="0" Content="{Binding Board}" />
+        <!-- Scales the bar and board together, so they stay the same height. -->
+        <Viewbox Grid.Column="0">
+            <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                <ProgressBar Grid.Column="0" Orientation="Vertical"
+                             Minimum="0" Maximum="100" Value="{Binding WhiteBarPercent, Mode=OneWay}"
+                             Width="20" VerticalAlignment="Stretch" CornerRadius="0"
+                             Foreground="#FFFFFF" Background="#403D39" />
+                <ContentControl Grid.Column="1" Content="{Binding Board}" />
+            </Grid>
+        </Viewbox>
 
         <Border Grid.Column="1"
                 Background="{DynamicResource PanelBrush}"

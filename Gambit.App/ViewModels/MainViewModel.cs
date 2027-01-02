@@ -22,10 +22,12 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty] 
     [NotifyPropertyChangedFor(nameof(Eval))]
+    [NotifyPropertyChangedFor(nameof(WhiteBarPercent))]
     public partial int MoveIndex { get; set; } = -1;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Eval))]
+    [NotifyPropertyChangedFor(nameof(WhiteBarPercent))]
     public partial List<EngineEval?> GameAnalysis { get; set; } = new List<EngineEval?>();
 
     [ObservableProperty] 
@@ -48,6 +50,17 @@ public partial class MainViewModel : ViewModelBase
             // reviews are set after the evals, so there may not be one yet
             var review = MoveIndex >= 0 && MoveIndex < MoveReviews.Count ? MoveReviews[MoveIndex] : null;
             return new EvalViewModel(before, GameAnalysis[index], review);
+        }
+    }
+
+    public double WhiteBarPercent
+    {
+        get
+        {
+            var index = MoveIndex + 1;
+            return index < GameAnalysis.Count
+                ? EvalBar.WhitePercent(GameAnalysis[index], Positions[index])
+                : EvalBar.Even;
         }
     }
 
